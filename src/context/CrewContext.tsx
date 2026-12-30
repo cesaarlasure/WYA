@@ -1,4 +1,5 @@
-import { signIn } from "@/lib/api";
+import * as api from "@/lib/api";
+import { Crew, CrewMember } from "@/types";
 import { createContext, useEffect, useState, type ReactNode } from "react";
 import { Alert } from "react-native";
 
@@ -7,6 +8,11 @@ interface ICrewContext {
   userId: string | null;
   nickname: string;
   setNickname: (nickname: string) => void;
+  crew: Crew | null;
+  createCrew: () => Promise<void>;
+  members: CrewMember[];
+  joinCrew: (code: string) => Promise<void>;
+  leaveCrew: () => Promise<void>;
 }
 
 export const CrewContext = createContext<ICrewContext>({
@@ -14,17 +20,40 @@ export const CrewContext = createContext<ICrewContext>({
   userId: null,
   nickname: "",
   setNickname: () => {},
+  crew: null,
+  createCrew: async () => {},
+  members: [],
+  joinCrew: async () => {},
+  leaveCrew: async () => {},
 });
 
 const CrewProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState<boolean>(true);
   const [userId, setUserId] = useState<string | null>(null);
   const [nickname, setNickname] = useState<string>("");
+  const [crew, setCrew] = useState<Crew | null>(null);
+  const [members, setMembers] = useState<CrewMember[]>([]);
+
+  const createCrew = async () => {
+    const newCrew = await api.createCrew(nickname);
+    setCrew(newCrew);
+  };
+  const joinCrew = async (code: string) => {
+    const join = await api.joinCrew(code, nickname);
+    setCrew(join);
+  };
+  const leaveCrew = async () => {
+    if (userId) {
+      await api.leaveCrew(userId);
+    }
+    setCrew(null);
+    setMembers([]);
+  };
 
   useEffect(() => {
     const connect = async () => {
       try {
-        setUserId(await signIn());
+        setUserId(await api.signIn());
       } catch (error) {
         Alert.alert("connection failed!");
       } finally {
@@ -33,6 +62,26 @@ const CrewProvider = ({ children }: { children: ReactNode }) => {
     };
     connect();
   }, []);
+
+  useEffect(() => {
+    if (!crew) {
+      return;
+    }
+    const loadMembers = async () => {
+      try {
+        setMembers(await api.getMembers(crew.id));
+      } catch (error) {
+        console.log("members not found!");
+      }
+    };
+    loadMembers();
+    const interval = setInterval(() => {
+      loadMembers();
+    }, 10000);
+    return () => {
+      clearInterval(interval);
+    };
+  }, [crew]);
   return (
     <CrewContext.Provider
       value={{
@@ -40,6 +89,11 @@ const CrewProvider = ({ children }: { children: ReactNode }) => {
         userId: userId,
         nickname: nickname,
         setNickname: setNickname,
+        crew: crew,
+        createCrew: createCrew,
+        members: members,
+        joinCrew: joinCrew,
+        leaveCrew: leaveCrew,
       }}
     >
       {children}

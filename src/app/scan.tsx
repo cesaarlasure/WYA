@@ -1,28 +1,56 @@
+import PermissionNotice from "@/components/PermissionNotice";
 import { CrewContext } from "@/context/CrewContext";
+import { CameraView, useCameraPermissions } from "expo-camera";
 import { useContext, useState } from "react";
 import { Button, StyleSheet, Text, TextInput, View } from "react-native";
 
 const Scan = () => {
-  const { crew, joinCrew } = useContext(CrewContext);
-
+  const { joinCrew } = useContext(CrewContext);
   const [code, setCode] = useState<string>("");
   const [error, setError] = useState<string>("");
+  const [permission, requestPermission] = useCameraPermissions({
+    request: true,
+  });
+  const [scanned, setScanned] = useState<boolean>(false);
 
-  const handleJoin = async () => {
-    if (code.trim().length !== 5) {
+  const handleJoin = async (crewCode: string) => {
+    if (crewCode.length !== 5) {
       setError("The code is not correct");
       return;
     }
     setError("");
     try {
-      await joinCrew(code.trim());
+      await joinCrew(crewCode);
     } catch (error) {
       setError((error as Error).message);
     }
   };
+
+  const handleScan = (data: string) => {
+    setScanned(true);
+    handleJoin(data);
+  };
   return (
     <View style={styles.container}>
       <Text>Scan the qr code</Text>
+      {permission?.granted && (
+        <CameraView
+          style={{ width: 250, height: 250 }}
+          barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
+          onBarcodeScanned={
+            scanned ? undefined : ({ data }) => handleScan(data)
+          }
+        />
+      )}
+      {permission && !permission.granted && (
+        <PermissionNotice
+          onRetry={requestPermission}
+          message="Camera required to scan"
+        />
+      )}
+      {scanned && (
+        <Button title="Scan Again" onPress={() => setScanned(false)} />
+      )}
       <TextInput
         style={styles.input}
         placeholder="Code"
@@ -32,7 +60,7 @@ const Scan = () => {
         maxLength={5}
         autoCapitalize="characters"
       />
-      <Button title="Join" onPress={handleJoin} />
+      <Button title="Join" onPress={() => handleJoin(code.trim())} />
       <Text>{error}</Text>
     </View>
   );

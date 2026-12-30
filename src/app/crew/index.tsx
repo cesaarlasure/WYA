@@ -68,7 +68,7 @@ const Crew = () => {
         )}
         keyExtractor={(item) => item.id}
       />
-      <Text>{crew && <CrewCodeCard code={crew.code} />}</Text>
+      {crew && <CrewCodeCard code={crew.code} />}
       <Text>{members.length}</Text>
       <Text>{position?.latitude}</Text>
       <Button title="Leave Crew" onPress={handleLeave} />

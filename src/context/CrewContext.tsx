@@ -1,5 +1,6 @@
 import * as api from "@/lib/api";
 import { Crew, CrewMember } from "@/types";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, useEffect, useState, type ReactNode } from "react";
 import { Alert } from "react-native";
 
@@ -53,6 +54,15 @@ const CrewProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const connect = async () => {
       try {
+        const value = await AsyncStorage.getItem("nickname");
+        const crewValue = await AsyncStorage.getItem("crew");
+        if (value !== null) {
+          setNickname(value);
+        }
+        if (crewValue !== null) {
+          const crewInputValue: Crew = JSON.parse(crewValue);
+          setCrew(crewInputValue);
+        }
         setUserId(await api.signIn());
       } catch (error) {
         Alert.alert("connection failed!");
@@ -64,7 +74,26 @@ const CrewProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    if (!crew) {
+    if (loading) {
+      return;
+    }
+    const save = async () => {
+      try {
+        await AsyncStorage.setItem("nickname", nickname);
+        if (crew) {
+          await AsyncStorage.setItem("crew", JSON.stringify(crew));
+        } else {
+          await AsyncStorage.removeItem("crew");
+        }
+      } catch (error) {
+        console.log("saving failed!");
+      }
+    };
+    save();
+  }, [loading, nickname, crew]);
+
+  useEffect(() => {
+    if (!crew || !userId) {
       return;
     }
     const loadMembers = async () => {
@@ -81,7 +110,8 @@ const CrewProvider = ({ children }: { children: ReactNode }) => {
     return () => {
       clearInterval(interval);
     };
-  }, [crew]);
+  }, [crew, userId]);
+
   return (
     <CrewContext.Provider
       value={{

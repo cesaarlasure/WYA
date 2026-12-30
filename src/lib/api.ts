@@ -11,7 +11,7 @@ export const signIn = async (): Promise<string> => {
 
   const { data: signInData, error } = await supabase.auth.signInAnonymously();
   if (error || !signInData.user) {
-    throw new Error("Verbinden met de server is mislukt.");
+    throw new Error("Could not connect to the server");
   }
   return signInData.user.id;
 };
@@ -19,7 +19,7 @@ export const signIn = async (): Promise<string> => {
 export const createCrew = async (nickname: string): Promise<Crew> => {
   const { data, error } = await supabase.rpc("create_crew", { member_nickname: nickname });
   if (error) {
-    throw new Error("Crew maken is mislukt.");
+    throw new Error("Could not create the crew");
   }
   return data as Crew;
 };
@@ -30,10 +30,10 @@ export const joinCrew = async (code: string, nickname: string): Promise<Crew> =>
     member_nickname: nickname,
   });
   if (error?.code === CREW_NOT_FOUND) {
-    throw new Error(`Er bestaat geen crew met code ${code}.`);
+    throw new Error(`There is no crew with code ${code}`);
   }
   if (error) {
-    throw new Error("Joinen is mislukt.");
+    throw new Error("Could not join the crew");
   }
   return data as Crew;
 };
@@ -45,7 +45,7 @@ export const getMembers = async (crewId: string): Promise<CrewMember[]> => {
     .eq("crew_id", crewId)
     .order("nickname");
   if (error) {
-    throw new Error("De crew ophalen is mislukt.");
+    throw new Error("Could not load the crew");
   }
   return data as CrewMember[];
 };
@@ -60,13 +60,13 @@ export const updatePosition = async (userId: string, position: Position) => {
     })
     .eq("id", userId);
   if (error) {
-    throw new Error("Je locatie doorsturen is mislukt.");
+    throw new Error("Could not send your location");
   }
 };
 
 export const leaveCrew = async (userId: string) => {
   const { error } = await supabase.from("members").delete().eq("id", userId);
   if (error) {
-    throw new Error("De crew verlaten is mislukt.");
+    throw new Error("Could not leave the crew");
   }
 };

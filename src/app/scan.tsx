@@ -103,13 +103,13 @@ const Scan = () => {
           maxLength={5}
           autoCapitalize="characters"
         />
+        {error !== "" && <Text style={sharedStyles.error}>{error}</Text>}
         <Pressable
           style={sharedStyles.button}
           onPress={() => handleJoin(code.trim())}
         >
           <Text style={sharedStyles.buttonText}>Join</Text>
         </Pressable>
-        <Text style={sharedStyles.error}>{error}</Text>
       </View>
     </KeyboardAvoidingView>
   );
@@ -121,7 +121,6 @@ const styles = StyleSheet.create({
     gap: 18,
     paddingTop: 16,
     paddingHorizontal: 24,
-    paddingBottom: 24,
     backgroundColor: colors.background,
   },
   camera: {
@@ -145,6 +144,7 @@ const styles = StyleSheet.create({
   form: {
     gap: 12,
     marginTop: "auto",
+    paddingBottom: 64,
   },
   input: {
     height: 60,

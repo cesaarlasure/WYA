@@ -76,9 +76,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: "space-between",
-    paddingTop: 44,
+    paddingTop: 32,
     paddingHorizontal: 24,
-    paddingBottom: 44,
+    paddingBottom: 56,
     backgroundColor: colors.background,
   },
   center: {

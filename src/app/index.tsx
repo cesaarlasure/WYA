@@ -61,6 +61,7 @@ const Index = () => {
           placeholder="Your nickname"
           placeholderTextColor={colors.muted}
         />
+        {error !== "" && <Text style={sharedStyles.error}>{error}</Text>}
         <Pressable style={sharedStyles.button} onPress={handleCreate}>
           <Text style={sharedStyles.buttonText}>New crew</Text>
         </Pressable>
@@ -74,7 +75,6 @@ const Index = () => {
             Join crew
           </Text>
         </Pressable>
-        <Text style={sharedStyles.error}>{error}</Text>
       </View>
     </KeyboardAvoidingView>
   );
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingTop: 28,
     paddingHorizontal: 24,
-    paddingBottom: 24,
+    paddingBottom: 64,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     backgroundColor: colors.surface,

@@ -57,6 +57,7 @@ export const sharedStyles = StyleSheet.create({
     fontSize: 17,
   },
   error: {
+    marginBottom: 6,
     color: colors.error,
     fontFamily: fonts.regular,
     fontSize: 15,

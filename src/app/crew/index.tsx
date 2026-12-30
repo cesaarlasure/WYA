@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   },
   listContent: {
     gap: 10,
-    paddingBottom: 40,
+    paddingBottom: 60,
   },
 });
 

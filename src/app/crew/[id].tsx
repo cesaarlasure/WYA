@@ -1,11 +1,15 @@
+import { CrewContext } from "@/context/CrewContext";
 import { useLocalSearchParams } from "expo-router";
+import { useContext } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 const Compass = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { members } = useContext(CrewContext);
+  const member = members.find((m) => m.id === id);
   return (
     <View style={styles.container}>
-      <Text>Welcome Crewmember {id}</Text>
+      <Text>Welcome Crewmember {member?.nickname}</Text>
     </View>
   );
 };

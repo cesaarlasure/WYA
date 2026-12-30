@@ -1,5 +1,5 @@
 import { CrewContext } from "@/context/CrewContext";
-import { Link } from "expo-router";
+import { router } from "expo-router";
 import { useContext, useState } from "react";
 import { Button, StyleSheet, Text, TextInput, View } from "react-native";
 
@@ -23,6 +23,15 @@ const Index = () => {
     }
   };
 
+  const handleJoin = () => {
+    if (nickname.trim().length < 2) {
+      setError("Choose nickname from atleast 2 charachters");
+      return;
+    }
+    setError("");
+    router.push("/scan");
+  };
+
   return (
     <View style={styles.container}>
       <Text>Welcome bij WYA</Text>
@@ -36,14 +45,10 @@ const Index = () => {
         placeholderTextColor="gray"
       />
       <Button title="New crew" onPress={handleCreate} />
+      <Button title="Join crew" onPress={handleJoin} />
+
       <Text>{error}</Text>
       <Text>{crew?.code}</Text>
-      <Link style={styles.links} href="/scan">
-        Scan
-      </Link>
-      <Link style={styles.links} href="/crew">
-        crew
-      </Link>
     </View>
   );
 };

@@ -1,4 +1,6 @@
+import CrewCodeCard from "@/components/CrewCodeCard";
 import MemberCard from "@/components/MemberCard";
+import PermissionNotice from "@/components/PermissionNotice";
 import { CrewContext } from "@/context/CrewContext";
 import { getDistance } from "@/lib/geo";
 import { CrewMember } from "@/types";
@@ -7,8 +9,15 @@ import { useContext } from "react";
 import { Alert, Button, FlatList, StyleSheet, Text, View } from "react-native";
 
 const Crew = () => {
-  const { crew, members, leaveCrew, position, userId } =
-    useContext(CrewContext);
+  const {
+    crew,
+    members,
+    leaveCrew,
+    position,
+    userId,
+    locationDenied,
+    retryLocation,
+  } = useContext(CrewContext);
 
   const friends = members.filter((member) => member.id !== userId);
 
@@ -41,6 +50,12 @@ const Crew = () => {
   return (
     <View style={styles.container}>
       <Text>Welcome to the crew page</Text>
+      {locationDenied && (
+        <PermissionNotice
+          message="Location required for the compass"
+          onRetry={retryLocation}
+        />
+      )}
       <FlatList
         style={styles.list}
         data={friends}
@@ -53,7 +68,7 @@ const Crew = () => {
         )}
         keyExtractor={(item) => item.id}
       />
-      <Text>{crew?.code}</Text>
+      <Text>{crew && <CrewCodeCard code={crew.code} />}</Text>
       <Text>{members.length}</Text>
       <Text>{position?.latitude}</Text>
       <Button title="Leave Crew" onPress={handleLeave} />

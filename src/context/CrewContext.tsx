@@ -17,6 +17,7 @@ interface ICrewContext {
   leaveCrew: () => Promise<void>;
   position: Position | null;
   locationDenied: boolean;
+  retryLocation: () => void;
 }
 
 export const CrewContext = createContext<ICrewContext>({
@@ -31,6 +32,7 @@ export const CrewContext = createContext<ICrewContext>({
   leaveCrew: async () => {},
   position: null,
   locationDenied: false,
+  retryLocation: () => {},
 });
 
 const CrewProvider = ({ children }: { children: ReactNode }) => {
@@ -56,6 +58,9 @@ const CrewProvider = ({ children }: { children: ReactNode }) => {
     }
     setCrew(null);
     setMembers([]);
+  };
+  const retryLocation = () => {
+    setLocationDenied(false);
   };
 
   useEffect(() => {
@@ -120,7 +125,7 @@ const CrewProvider = ({ children }: { children: ReactNode }) => {
   }, [crew, userId]);
 
   useEffect(() => {
-    if (!crew) {
+    if (!crew || locationDenied) {
       return;
     }
     let subscription: Location.LocationSubscription | null = null;
@@ -148,7 +153,7 @@ const CrewProvider = ({ children }: { children: ReactNode }) => {
     return () => {
       subscription?.remove();
     };
-  }, [crew]);
+  }, [crew, locationDenied]);
 
   useEffect(() => {
     if (!position || !userId) {
@@ -177,6 +182,7 @@ const CrewProvider = ({ children }: { children: ReactNode }) => {
         leaveCrew: leaveCrew,
         position: position,
         locationDenied: locationDenied,
+        retryLocation: retryLocation,
       }}
     >
       {children}

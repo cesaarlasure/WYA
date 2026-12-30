@@ -1,11 +1,30 @@
 import MemberCard from "@/components/MemberCard";
 import { CrewContext } from "@/context/CrewContext";
+import { getDistance } from "@/lib/geo";
+import { CrewMember } from "@/types";
 import { router } from "expo-router";
 import { useContext } from "react";
 import { Alert, Button, FlatList, StyleSheet, Text, View } from "react-native";
 
 const Crew = () => {
-  const { crew, members, leaveCrew } = useContext(CrewContext);
+  const { crew, members, leaveCrew, position, userId } =
+    useContext(CrewContext);
+
+  const friends = members.filter((member) => member.id !== userId);
+
+  const getFriendDistance = (member: CrewMember) => {
+    if (
+      position === null ||
+      member.latitude === null ||
+      member.longitude === null
+    ) {
+      return null;
+    }
+    return getDistance(position, {
+      latitude: member.latitude,
+      longitude: member.longitude,
+    });
+  };
 
   const handleLeave = async () => {
     try {
@@ -24,14 +43,19 @@ const Crew = () => {
       <Text>Welcome to the crew page</Text>
       <FlatList
         style={styles.list}
-        data={members}
+        data={friends}
         renderItem={({ item }) => (
-          <MemberCard member={item} onPress={openCompass} />
+          <MemberCard
+            member={item}
+            onPress={openCompass}
+            distance={getFriendDistance(item)}
+          />
         )}
         keyExtractor={(item) => item.id}
       />
       <Text>{crew?.code}</Text>
       <Text>{members.length}</Text>
+      <Text>{position?.latitude}</Text>
       <Button title="Leave Crew" onPress={handleLeave} />
     </View>
   );

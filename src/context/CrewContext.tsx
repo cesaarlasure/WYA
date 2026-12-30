@@ -1,6 +1,7 @@
 import * as api from "@/lib/api";
-import { Crew, CrewMember } from "@/types";
+import { Crew, CrewMember, Position } from "@/types";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Location from "expo-location";
 import { createContext, useEffect, useState, type ReactNode } from "react";
 import { Alert } from "react-native";
 
@@ -14,6 +15,8 @@ interface ICrewContext {
   members: CrewMember[];
   joinCrew: (code: string) => Promise<void>;
   leaveCrew: () => Promise<void>;
+  position: Position | null;
+  locationDenied: boolean;
 }
 
 export const CrewContext = createContext<ICrewContext>({
@@ -26,6 +29,8 @@ export const CrewContext = createContext<ICrewContext>({
   members: [],
   joinCrew: async () => {},
   leaveCrew: async () => {},
+  position: null,
+  locationDenied: false,
 });
 
 const CrewProvider = ({ children }: { children: ReactNode }) => {
@@ -34,6 +39,8 @@ const CrewProvider = ({ children }: { children: ReactNode }) => {
   const [nickname, setNickname] = useState<string>("");
   const [crew, setCrew] = useState<Crew | null>(null);
   const [members, setMembers] = useState<CrewMember[]>([]);
+  const [position, setPosition] = useState<Position | null>(null);
+  const [locationDenied, setLocationDenied] = useState<boolean>(false);
 
   const createCrew = async () => {
     const newCrew = await api.createCrew(nickname);
@@ -112,6 +119,50 @@ const CrewProvider = ({ children }: { children: ReactNode }) => {
     };
   }, [crew, userId]);
 
+  useEffect(() => {
+    if (!crew) {
+      return;
+    }
+    let subscription: Location.LocationSubscription | null = null;
+    const watchLocation = async () => {
+      try {
+        const { granted } = await Location.requestForegroundPermissionsAsync();
+        if (!granted) {
+          setLocationDenied(true);
+          return;
+        }
+        subscription = await Location.watchPositionAsync(
+          { accuracy: Location.Accuracy.Balanced, distanceInterval: 5 },
+          (location) =>
+            setPosition({
+              latitude: location.coords.latitude,
+              longitude: location.coords.longitude,
+            }),
+        );
+      } catch (error) {
+        console.log("location denied!");
+        setLocationDenied(true);
+      }
+    };
+    watchLocation();
+    return () => {
+      subscription?.remove();
+    };
+  }, [crew]);
+
+  useEffect(() => {
+    if (!position || !userId) {
+      return;
+    }
+    const sendPosition = async () => {
+      try {
+        await api.updatePosition(userId, position);
+      } catch (error) {
+        console.log("Sending location failed!");
+      }
+    };
+    sendPosition();
+  }, [position, userId]);
   return (
     <CrewContext.Provider
       value={{
@@ -124,6 +175,8 @@ const CrewProvider = ({ children }: { children: ReactNode }) => {
         members: members,
         joinCrew: joinCrew,
         leaveCrew: leaveCrew,
+        position: position,
+        locationDenied: locationDenied,
       }}
     >
       {children}

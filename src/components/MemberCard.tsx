@@ -4,13 +4,17 @@ import { Pressable, StyleSheet, Text } from "react-native";
 interface MemberProp {
   member: CrewMember;
   onPress: (id: string) => void;
+  distance: number | null;
 }
 
-const MemberCard = ({ member, onPress }: MemberProp) => {
+const MemberCard = ({ member, onPress, distance }: MemberProp) => {
   return (
     <Pressable style={styles.card} onPress={() => onPress(member.id)}>
       <Text style={[styles.name, { color: member.color }]}>
         {member.nickname}
+      </Text>
+      <Text style={styles.distance}>
+        {distance === null ? "-" : `${Math.round(distance)}m`}
       </Text>
     </Pressable>
   );
@@ -29,6 +33,10 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 18,
     fontWeight: "bold",
+  },
+  distance: {
+    color: "#F5F3FF",
+    fontSize: 14,
   },
 });
 

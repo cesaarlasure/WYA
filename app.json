@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "wya",
+    "name": "WYA",
     "slug": "wya",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "wya",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "ios": {
       "icon": "./assets/expo.icon"
     },
@@ -31,6 +31,20 @@
           "backgroundColor": "#208AEF",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "WYA shares your location with your crew, so your friends can find you."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "WYA uses the camera to scan the QR code of a crew.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ]
     ],

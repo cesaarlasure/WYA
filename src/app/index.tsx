@@ -1,11 +1,20 @@
+import CompassDial from "@/components/CompassDial";
+import Logo from "@/components/Logo";
 import { CrewContext } from "@/context/CrewContext";
+import { colors, fonts, sharedStyles } from "@/theme";
 import { router } from "expo-router";
 import { useContext, useState } from "react";
-import { Button, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 
 const Index = () => {
-  const { userId, nickname, setNickname, crew, createCrew } =
-    useContext(CrewContext);
+  const { nickname, setNickname, createCrew } = useContext(CrewContext);
   const [error, setError] = useState<string>("");
 
   const handleCreate = async () => {
@@ -33,43 +42,79 @@ const Index = () => {
   };
 
   return (
-    <View style={styles.container}>
-      <Text>Welcome bij WYA</Text>
-      <Text>user id : {userId}</Text>
-      <Text>Ever lost your friends at a party, not anymore!</Text>
-      <TextInput
-        style={styles.input}
-        onChangeText={(nickname) => setNickname(nickname)}
-        value={nickname}
-        placeholder="Your nickname"
-        placeholderTextColor="gray"
-      />
-      <Button title="New crew" onPress={handleCreate} />
-      <Button title="Join crew" onPress={handleJoin} />
-
-      <Text>{error}</Text>
-      <Text>{crew?.code}</Text>
-    </View>
+    <KeyboardAvoidingView style={styles.container} behavior="padding">
+      <View style={styles.hero}>
+        <View style={styles.dial}>
+          <CompassDial size={540} rotation={-20} showLetters={false} />
+        </View>
+        <Logo width={200} />
+        <Text style={styles.slogan}>
+          Ever lost your friends at a party? Not anymore.
+        </Text>
+      </View>
+      <View style={styles.form}>
+        <Text style={sharedStyles.label}>Your nickname</Text>
+        <TextInput
+          style={[sharedStyles.input, styles.input]}
+          onChangeText={(nickname) => setNickname(nickname)}
+          value={nickname}
+          placeholder="Your nickname"
+          placeholderTextColor={colors.muted}
+        />
+        <Pressable style={sharedStyles.button} onPress={handleCreate}>
+          <Text style={sharedStyles.buttonText}>New crew</Text>
+        </Pressable>
+        <Pressable
+          style={[sharedStyles.button, sharedStyles.secondaryButton]}
+          onPress={handleJoin}
+        >
+          <Text
+            style={[sharedStyles.buttonText, sharedStyles.secondaryButtonText]}
+          >
+            Join crew
+          </Text>
+        </Pressable>
+        <Text style={sharedStyles.error}>{error}</Text>
+      </View>
+    </KeyboardAvoidingView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: colors.background,
+  },
+  hero: {
+    flex: 1,
     alignItems: "center",
     justifyContent: "center",
+    gap: 22,
+    overflow: "hidden",
   },
-  links: {
-    fontSize: 40,
-    color: "blue",
+  dial: {
+    position: "absolute",
+    opacity: 0.6,
+  },
+  slogan: {
+    maxWidth: 270,
+    color: colors.muted,
+    fontFamily: fonts.regular,
+    fontSize: 17,
+    lineHeight: 25,
+    textAlign: "center",
+  },
+  form: {
+    gap: 12,
+    paddingTop: 28,
+    paddingHorizontal: 24,
+    paddingBottom: 24,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    backgroundColor: colors.surface,
   },
   input: {
-    width: 250,
-    borderWidth: 1,
-    borderColor: "gray",
-    borderRadius: 8,
-    padding: 12,
-    color: "black",
+    marginBottom: 8,
   },
 });
 

@@ -1,12 +1,21 @@
 import CrewCodeCard from "@/components/CrewCodeCard";
+import Logo from "@/components/Logo";
 import MemberCard from "@/components/MemberCard";
 import PermissionNotice from "@/components/PermissionNotice";
 import { CrewContext } from "@/context/CrewContext";
 import { getDistance } from "@/lib/geo";
+import { colors, fonts } from "@/theme";
 import { CrewMember } from "@/types";
 import { router } from "expo-router";
 import { useContext } from "react";
-import { Alert, Button, FlatList, StyleSheet, Text, View } from "react-native";
+import {
+  Alert,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 const Crew = () => {
   const {
@@ -49,15 +58,23 @@ const Crew = () => {
 
   return (
     <View style={styles.container}>
-      <Text>Welcome to the crew page</Text>
+      <View style={styles.header}>
+        <Logo width={73} />
+        <Pressable style={styles.leaveButton} onPress={handleLeave}>
+          <Text style={styles.leaveText}>Leave crew</Text>
+        </Pressable>
+      </View>
+      {crew && <CrewCodeCard code={crew.code} />}
       {locationDenied && (
         <PermissionNotice
           message="Location required for the compass"
           onRetry={retryLocation}
         />
       )}
+      <Text style={styles.title}>Your friends</Text>
       <FlatList
         style={styles.list}
+        contentContainerStyle={styles.listContent}
         data={friends}
         renderItem={({ item }) => (
           <MemberCard
@@ -68,10 +85,6 @@ const Crew = () => {
         )}
         keyExtractor={(item) => item.id}
       />
-      {crew && <CrewCodeCard code={crew.code} />}
-      <Text>{members.length}</Text>
-      <Text>{position?.latitude}</Text>
-      <Button title="Leave Crew" onPress={handleLeave} />
     </View>
   );
 };
@@ -79,16 +92,38 @@ const Crew = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    gap: 12,
+    paddingTop: 52,
+    paddingHorizontal: 24,
+    backgroundColor: colors.background,
+  },
+  header: {
+    height: 48,
+    flexDirection: "row",
     alignItems: "center",
+    justifyContent: "space-between",
+  },
+  leaveButton: {
+    height: 48,
     justifyContent: "center",
-    paddingVertical: 48,
+  },
+  leaveText: {
+    color: colors.muted,
+    fontFamily: fonts.medium,
+    fontSize: 15,
+  },
+  title: {
+    marginTop: 12,
+    color: colors.text,
+    fontFamily: fonts.semiBold,
+    fontSize: 20,
   },
   list: {
-    flexGrow: 0,
+    flex: 1,
   },
-  links: {
-    fontSize: 40,
-    color: "blue",
+  listContent: {
+    gap: 10,
+    paddingBottom: 40,
   },
 });
 

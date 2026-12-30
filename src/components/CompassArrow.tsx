@@ -1,29 +1,25 @@
-import { StyleSheet, Text } from "react-native";
+import { View } from "react-native";
+import Svg, { Path } from "react-native-svg";
 
-interface CompassArrowProp {
+interface CompassArrowProps {
   rotation: number;
   color: string;
 }
 
-const CompassArrow = ({ rotation, color }: CompassArrowProp) => {
+const CompassArrow = ({ rotation, color }: CompassArrowProps) => {
   return (
-    <Text
-      style={[
-        styles.arrow,
-        { color: color, transform: [{ rotate: `${rotation}deg` }] },
-      ]}
-    >
-      ↑
-    </Text>
+    <View style={{ transform: [{ rotate: `${rotation}deg` }] }}>
+      <Svg width={170} height={170} viewBox="0 0 200 200">
+        <Path
+          d="M100 14L160 176L100 142L40 176Z"
+          fill={color}
+          stroke={color}
+          strokeWidth={8}
+          strokeLinejoin="round"
+        />
+      </Svg>
+    </View>
   );
 };
-
-const styles = StyleSheet.create({
-  arrow: {
-    fontSize: 120,
-    fontWeight: "bold",
-    textAlign: "center",
-  },
-});
 
 export default CompassArrow;

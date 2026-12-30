@@ -60,7 +60,7 @@ security definer
 set search_path = ''
 as $$
 declare
-  colors text[] := array['#FF2E97', '#22E5FF', '#B8FF3C', '#FFE14D', '#9D6BFF', '#FF8A3D'];
+  colors text[] := array['#94B5E1', '#DFAE95', '#C6ACD8', '#A0C8AC', '#DDCA92', '#E0A3B3'];
   found_crew public.crews;
   member_count int;
 begin

@@ -1,42 +1,71 @@
+import { colors, fonts } from "@/theme";
 import { CrewMember } from "@/types";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
-interface MemberProp {
+interface MemberCardProps {
   member: CrewMember;
   onPress: (id: string) => void;
   distance: number | null;
 }
 
-const MemberCard = ({ member, onPress, distance }: MemberProp) => {
+const MemberCard = ({ member, onPress, distance }: MemberCardProps) => {
   return (
     <Pressable style={styles.card} onPress={() => onPress(member.id)}>
-      <Text style={[styles.name, { color: member.color }]}>
+      <View style={[styles.avatar, { backgroundColor: member.color }]}>
+        <Text style={styles.initial}>
+          {member.nickname.charAt(0).toUpperCase()}
+        </Text>
+      </View>
+      <Text style={styles.name} numberOfLines={1}>
         {member.nickname}
       </Text>
-      <Text style={styles.distance}>
-        {distance === null ? "-" : `${Math.round(distance)}m`}
-      </Text>
+      {distance === null ? (
+        <Text style={styles.noLocation}>No location yet</Text>
+      ) : (
+        <Text style={styles.distance}>{Math.round(distance)} m</Text>
+      )}
     </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    width: 300,
-    padding: 16,
-    marginVertical: 6,
-    borderWidth: 1,
-    borderColor: "#2A2740",
-    borderRadius: 16,
-    backgroundColor: "#16131F",
+    height: 70,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    paddingLeft: 14,
+    paddingRight: 18,
+    borderRadius: 18,
+    backgroundColor: colors.surface,
+  },
+  avatar: {
+    width: 42,
+    height: 42,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 21,
+  },
+  initial: {
+    color: colors.background,
+    fontFamily: fonts.bold,
+    fontSize: 17,
   },
   name: {
-    fontSize: 18,
-    fontWeight: "bold",
+    flex: 1,
+    color: colors.text,
+    fontFamily: fonts.semiBold,
+    fontSize: 17,
   },
   distance: {
-    color: "#F5F3FF",
-    fontSize: 14,
+    color: colors.text,
+    fontFamily: fonts.semiBold,
+    fontSize: 17,
+  },
+  noLocation: {
+    color: colors.muted,
+    fontFamily: fonts.regular,
+    fontSize: 15,
   },
 });
 

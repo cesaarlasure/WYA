@@ -1,56 +1,30 @@
-# Welcome to your Expo app 👋
+# WYA (Where You At)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Een app om je vrienden terug te vinden op een festival. Je maakt een crew, je vrienden scannen je QR-code en een kompaspijl wijst je naar hen toe.
 
-## Get started
+## Schermen
 
-1. Install dependencies
+- **Start:** bijnaam kiezen, crew maken of joinen
+- **Scan:** QR-code scannen of de code typen
+- **Crew:** je vrienden en hoe ver ze zijn
+- **Kompas:** pijl en afstand naar één vriend
 
-   ```bash
-   npm install
-   ```
+## Expo-features
 
-2. Start the app
+- Location
+- Magnetometer
+- Camera
 
-   ```bash
-   npx expo start
-   ```
+## Starten
 
-In the output, you'll find options to open the app in a
+1. `npm install`
+2. Maak een `.env.local` met `EXPO_PUBLIC_SUPABASE_URL` en `EXPO_PUBLIC_SUPABASE_KEY` (waarden op digitap bij uploadzone)
+3. `npx expo start` en scan de QR-code met Expo Go
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## AI-gebruik
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Met hulp van AI (Claude) gemaakt:
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Supabase: `supabase.ts`, `api.ts` en `schema.sql`
+- Styling: `theme.ts`, `Logo`, `CompassDial`, `LocationOffIcon` en de StyleSheets
+- De vloeiende kompasbeweging: `useSmoothRotation.ts`. (eigen hooks moesten zonder AI maar het werkte ook zonder deze hook maar gewoon vrij haperend)

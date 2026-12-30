@@ -137,7 +137,11 @@ const CrewProvider = ({ children }: { children: ReactNode }) => {
           return;
         }
         subscription = await Location.watchPositionAsync(
-          { accuracy: Location.Accuracy.Balanced, distanceInterval: 5 },
+          {
+            accuracy: Location.Accuracy.BestForNavigation,
+            distanceInterval: 1,
+            timeInterval: 1000,
+          },
           (location) =>
             setPosition({
               latitude: location.coords.latitude,

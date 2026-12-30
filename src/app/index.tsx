@@ -19,7 +19,7 @@ const Index = () => {
 
   const handleCreate = async () => {
     if (nickname.trim().length < 2) {
-      setError("Choose nickname from atleast 2 charachters");
+      setError("Choose a nickname of at least 2 characters");
       return;
     }
 
@@ -34,7 +34,7 @@ const Index = () => {
 
   const handleJoin = () => {
     if (nickname.trim().length < 2) {
-      setError("Choose nickname from atleast 2 charachters");
+      setError("Choose a nickname of at least 2 characters");
       return;
     }
     setError("");

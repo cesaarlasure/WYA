@@ -1,5 +1,6 @@
+import useSmoothRotation from "@/hooks/useSmoothRotation";
 import { colors, fonts } from "@/theme";
-import { View } from "react-native";
+import { Animated } from "react-native";
 import Svg, { Circle, Path, Text } from "react-native-svg";
 
 interface CompassDialProps {
@@ -33,8 +34,10 @@ const letterProps = {
 } as const;
 
 const CompassDial = ({ size, rotation, showLetters }: CompassDialProps) => {
+  const rotate = useSmoothRotation(rotation);
+
   return (
-    <View style={{ transform: [{ rotate: `${rotation}deg` }] }}>
+    <Animated.View style={{ transform: [{ rotate: rotate }] }}>
       <Svg width={size} height={size} viewBox="0 0 326 326">
         <Circle
           cx={center}
@@ -63,7 +66,7 @@ const CompassDial = ({ size, rotation, showLetters }: CompassDialProps) => {
           </>
         )}
       </Svg>
-    </View>
+    </Animated.View>
   );
 };
 
